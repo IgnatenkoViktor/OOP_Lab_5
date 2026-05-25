@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="Lab5_Task2\**\*.cs" />
+		<Page Remove="Lab5_Task2\**\*.xaml" />
+		<None Remove="Lab5_Task2\**\*" />
+		<Resource Remove="Lab5_Task2\**\*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="Images\**\*.png" />
+		<Resource Include="Images\**\*.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="README.md">
+			<Visible>true</Visible>
+		</None>
+		<None Update="OOP Lab 5.pdf">
+			<Visible>true</Visible>
+		</None>
+		<Folder Include="Images\" />
+		<Folder Include="Images\Images\" />
+		<Folder Include="Images\Images\Background\" />
+		<Folder Include="Images\Images\Horses\" />
+		<Folder Include="Images\Images\HorsesMask\" />
+		<Folder Include="Models\" />
+	</ItemGroup>
+
+</Project>

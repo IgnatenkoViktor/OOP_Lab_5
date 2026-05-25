@@ -1,0 +1,54 @@
+﻿<Window x:Class="Task_2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Voronoi (brute-force)" Height="520" Width="850">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+        <Border BorderBrush="Gray" BorderThickness="1" Background="White">
+            <Image Name="DrawArea" Width="520" Height="480" Stretch="None" MouseLeftButtonDown="DrawArea_MouseLeftButtonDown" MouseRightButtonDown="DrawArea_MouseRightButtonDown"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="8" VerticalAlignment="Top">
+            <TextBlock Text="Controls" FontWeight="Bold" Margin="0,0,0,8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Button Name="BtnGenerate" Click="BtnGenerate_Click" Width="120" Margin="0,0,8,0">Generate Random</Button>
+                <TextBox Name="TbGenerateCount" Width="60" Text="50" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Button Name="BtnClear" Click="BtnClear_Click" Width="120">Clear</Button>
+                <Button Name="BtnRedraw" Click="BtnRedraw_Click" Width="120" Margin="8,0,0,0">Redraw</Button>
+            </StackPanel>
+            <TextBlock Text="Mode" FontWeight="Bold" Margin="0,8,0,4"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <RadioButton Name="RbSingle" IsChecked="True" Content="Single-thread" GroupName="Mode"/>
+                <RadioButton Name="RbMulti" Content="Multi-thread" GroupName="Mode" Margin="8,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Metric" FontWeight="Bold" Margin="0,8,0,4"/>
+            <ComboBox Name="CbMetric" SelectedIndex="0" Margin="0,0,0,6" SelectionChanged="CbMetric_SelectionChanged">
+                <ComboBoxItem>Euclidean</ComboBoxItem>
+                <ComboBoxItem>Manhattan</ComboBoxItem>
+            </ComboBox>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
+                <Button Name="BtnCounts" Click="BtnCounts_Click" Width="120">Counts</Button>
+                <Button Name="BtnRemovePct" Click="BtnRemovePct_Click" Width="120" Margin="8,0,0,0">Remove smallest %</Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
+                <TextBlock Text="%" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBox Name="TbRemovePercent" Width="60" Text="20" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <Separator Margin="0,6,0,6"/>
+            <TextBlock Text="Statistics" FontWeight="Bold" Margin="0,6,0,6"/>
+            <TextBlock Name="TbElapsed" Text="Elapsed: -" Margin="0,2,0,2"/>
+            <TextBlock Name="TbCpu" Text="CPU time: -" Margin="0,2,0,2"/>
+            <TextBlock Name="TbMemory" Text="Memory: -" Margin="0,2,0,2"/>
+            <TextBlock Name="TbSitesCount" Text="Sites: 0" Margin="0,8,0,2"/>
+            <ScrollViewer Height="200" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                <ItemsControl Name="IcCounts">
+                    <!-- items will be added in code -->
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+    </Grid>
+</Window>

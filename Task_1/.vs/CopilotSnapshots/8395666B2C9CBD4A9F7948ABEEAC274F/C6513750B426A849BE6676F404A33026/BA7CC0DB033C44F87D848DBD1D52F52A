@@ -1,0 +1,242 @@
+﻿using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
+using System.Threading;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Linq;
+using System.Collections.Generic;
+using System;
+using System.Diagnostics;
+
+namespace Task_1
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        // Horse model
+        public class Horse : INotifyPropertyChanged
+        {
+            public string Name { get; private set; }
+            public Color Color { get; private set; }
+            public TimeSpan Time { get; private set; }
+            private int _positionX;
+            public int PositionX { get => _positionX; set { _positionX = value; OnPropertyChanged(); } }
+            public double Speed { get; private set; }
+            public double Acceleration { get; private set; }
+            public List<string> Frames { get; private set; }
+            private int _currentFrameIndex;
+            public int CurrentFrameIndex { get => _currentFrameIndex; set { _currentFrameIndex = value; OnPropertyChanged(); } }
+
+            private Stopwatch _stopwatch = new Stopwatch();
+
+            public Horse(string name, Color color, IEnumerable<string> frames)
+            {
+                Name = name;
+                Color = color;
+                Frames = frames.ToList();
+                Random rnd = new Random(Guid.NewGuid().GetHashCode());
+                Speed = rnd.NextDouble() * 5 + 5; // 5..10
+                Acceleration = Speed;
+                PositionX = 0;
+                CurrentFrameIndex = 0;
+                Time = TimeSpan.Zero;
+            }
+
+            public void StartTimer() { _stopwatch.Restart(); }
+            public void StopTimer() { _stopwatch.Stop(); Time = _stopwatch.Elapsed; }
+
+            public void ChangeAcceleration()
+            {
+                Random rnd = new Random(Guid.NewGuid().GetHashCode());
+                double coeff = rnd.NextDouble() * 0.3 + 0.7; // 0.7-1.0
+                Acceleration = Speed * coeff;
+            }
+
+            public event PropertyChangedEventHandler PropertyChanged;
+            protected void OnPropertyChanged([CallerMemberName] string name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+
+        // For binding to DataGrid
+        public class RankingRow : INotifyPropertyChanged
+        {
+            public int Position { get; set; }
+            public string Name { get; set; }
+            public int X { get; set; }
+            public string Time { get; set; }
+            public event PropertyChangedEventHandler PropertyChanged;
+        }
+
+        private ObservableCollection<RankingRow> Rankings { get; } = new ObservableCollection<RankingRow>();
+        private List<Horse> horses = new List<Horse>();
+        private List<Image> horseImages = new List<Image>();
+        private CancellationTokenSource cts;
+        private int activeCamera = 0;
+        // references to named controls (use FindName to bind at runtime)
+        private ListBox ParticipantsListBoxRef;
+        private DataGrid RankingGridRef;
+        private Canvas RaceCanvasRef;
+        public MainWindow()
+        {
+            InitializeComponent();
+            DataContext = this;
+            // bind named controls to fields to avoid generated partial class lookup issues
+            ParticipantsListBoxRef = FindName("ParticipantsListBox") as ListBox;
+            RankingGridRef = FindName("RankingGrid") as DataGrid;
+            RaceCanvasRef = FindName("RaceCanvas") as Canvas;
+            // default participants
+            if (ParticipantsListBoxRef != null) ParticipantsListBoxRef.SelectedIndex = 0;
+            // init ranking grid
+            if (RankingGridRef != null) RankingGridRef.ItemsSource = Rankings;
+        }
+
+        private IEnumerable<string> LoadFramesFromResources(string prefix)
+        {
+            // Example frames: pack://application:,,,/Images/horse1_0.png
+            // We assume images are named horse{n}_{i}.png or just use all images in Images folder with pack URI
+            // For simplicity, list a fixed set of files. In real app you can enumerate resources.
+            return new string[]
+            {
+                "pack://application:,,,/Images/horse_0.png",
+                "pack://application:,,,/Images/horse_1.png",
+                "pack://application:,,,/Images/horse_2.png",
+                "pack://application:,,,/Images/horse_3.png",
+            };
+        }
+
+        private void InitializeHorses(int count)
+        {
+            horses.Clear();
+            horseImages.ForEach(img => RaceCanvas.Children.Remove(img));
+            horseImages.Clear();
+            Rankings.Clear();
+
+            var colors = new Color[] { Colors.Brown, Colors.Black, Colors.Gray, Colors.BurlyWood, Colors.SaddleBrown };
+            for (int i = 0; i < count; i++)
+            {
+                var frames = LoadFramesFromResources(null);
+                var h = new Horse($"Horse {i + 1}", colors[i % colors.Length], frames);
+                horses.Add(h);
+
+                var img = new Image() { Width = 120, Height = 60, RenderTransform = new TranslateTransform(0, i * 60) };
+                horseImages.Add(img);
+                RaceCanvas.Children.Add(img);
+                Canvas.SetTop(img, i * 60);
+            }
+        }
+
+        private async void StartButton_Click(object sender, RoutedEventArgs e)
+        {
+            int participants = 2;
+            if (ParticipantsListBoxRef != null && ParticipantsListBoxRef.SelectedItem is ListBoxItem li)
+            {
+                int.TryParse(li.Content.ToString(), out participants);
+            }
+            InitializeHorses(participants);
+            cts = new CancellationTokenSource();
+
+            foreach (var h in horses) h.StartTimer();
+
+            var renderTask = Task.Run(() => RenderLoop(cts.Token));
+            var tasks = horses.Select(h => Task.Run(() => HorseLoop(h, cts.Token))).ToArray();
+
+            // Wait for render and horses (in this example, we run for 20 seconds)
+            await Task.Delay(TimeSpan.FromSeconds(20));
+            cts.Cancel();
+            try { await Task.WhenAll(tasks); } catch { }
+            UpdateRanking();
+            foreach (var h in horses) h.StopTimer();
+        }
+
+        private async Task HorseLoop(Horse h, CancellationToken token)
+        {
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    h.ChangeAcceleration();
+                    await Task.Delay(200, token);
+                }
+            }
+            catch (TaskCanceledException) { }
+        }
+
+        private async Task RenderLoop(CancellationToken token)
+        {
+            int fps = 30;
+            int delay = 1000 / fps;
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    // update positions
+                    for (int i = 0; i < horses.Count; i++)
+                    {
+                        var h = horses[i];
+                        h.PositionX += (int)Math.Round(h.Acceleration);
+                        h.CurrentFrameIndex = (h.CurrentFrameIndex + 1) % (h.Frames.Count == 0 ? 1 : h.Frames.Count);
+                    }
+
+                    // Update UI on dispatcher
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        for (int i = 0; i < horses.Count; i++)
+                        {
+                            var h = horses[i];
+                            var img = horseImages[i];
+                            // set image source
+                            try
+                            {
+                                if (h.Frames.Count > 0)
+                                {
+                                    var uri = new Uri(h.Frames[h.CurrentFrameIndex], UriKind.Absolute);
+                                    img.Source = new BitmapImage(uri);
+                                }
+                            }
+                            catch { }
+                            Canvas.SetLeft(img, h.PositionX);
+                        }
+                        UpdateRanking();
+                    });
+
+                    await Task.Delay(delay, token);
+                }
+            }
+            catch (TaskCanceledException) { }
+        }
+
+        private void UpdateRanking()
+        {
+            var ordered = horses.OrderByDescending(h => h.PositionX).ToList();
+            Rankings.Clear();
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                Rankings.Add(new RankingRow { Position = i + 1, Name = ordered[i].Name, X = ordered[i].PositionX, Time = ordered[i].Time.ToString() });
+            }
+        }
+
+        private void SwitchCameraButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (horses.Count == 0) return;
+            activeCamera = (activeCamera + 1) % horses.Count;
+            // Scroll the canvas to the selected horse
+            var h = horses[activeCamera];
+            Dispatcher.Invoke(() =>
+            {
+                foreach (var img in horseImages) img.Opacity = 0.6;
+                horseImages[activeCamera].Opacity = 1.0;
+            });
+        }
+    }
+}

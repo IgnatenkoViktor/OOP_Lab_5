@@ -1,0 +1,84 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4C721323-6F27-6DCD-0967-CE743F93502F}|Task 2\\Task 2.csproj|c:\\users\\viktor\\source\\repos\\\u043E\u043E\u043F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\lab_5\\task 2\\task 2\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4C721323-6F27-6DCD-0967-CE743F93502F}|Task 2\\Task 2.csproj|solutionrelative:task 2\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4C721323-6F27-6DCD-0967-CE743F93502F}|Task 2\\Task 2.csproj|c:\\users\\viktor\\source\\repos\\\u043E\u043E\u043F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\lab_5\\task 2\\task 2\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{4C721323-6F27-6DCD-0967-CE743F93502F}|Task 2\\Task 2.csproj|solutionrelative:task 2\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4C721323-6F27-6DCD-0967-CE743F93502F}|Task 2\\Task 2.csproj|c:\\users\\viktor\\source\\repos\\\u043E\u043E\u043F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\lab_5\\task 2\\task 2\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4C721323-6F27-6DCD-0967-CE743F93502F}|Task 2\\Task 2.csproj|solutionrelative:task 2\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:131:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\Task 2\\MainWindow.xaml",
+              "RelativeDocumentMoniker": "Task 2\\MainWindow.xaml",
+              "ToolTip": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\Task 2\\MainWindow.xaml",
+              "RelativeToolTip": "Task 2\\MainWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-05-25T11:30:43.261Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "App.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\Task 2\\App.xaml.cs",
+              "RelativeDocumentMoniker": "Task 2\\App.xaml.cs",
+              "ToolTip": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\Task 2\\App.xaml.cs",
+              "RelativeToolTip": "Task 2\\App.xaml.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-25T10:45:53.255Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\Task 2\\MainWindow.xaml.cs",
+              "RelativeDocumentMoniker": "Task 2\\MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\Viktor\\source\\repos\\\u041E\u041E\u041F 2 \u0441\u0435\u043C\u0435\u0441\u0442\u0440\\Lab_5\\Task 2\\Task 2\\MainWindow.xaml.cs",
+              "RelativeToolTip": "Task 2\\MainWindow.xaml.cs",
+              "ViewState": "AgIAAOIAAAAAAAAAAAAlwP4AAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-25T10:36:28.607Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

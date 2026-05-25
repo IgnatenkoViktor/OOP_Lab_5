@@ -1,0 +1,130 @@
+﻿using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
+using System.Threading;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Linq;
+using System.Collections.Generic;
+using System;
+using System.Diagnostics;
+using System.Windows.Media.Imaging;
+
+namespace Task_1
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        private ObservableCollection<RankingRow> Rankings { get; } = new ObservableCollection<RankingRow>();
+        private List<Horse> horses = new List<Horse>();
+        private List<Image> horseImages = new List<Image>();
+        private CancellationTokenSource cts;
+        private int activeCamera = 0;
+        private RaceEngine engine;
+        public MainWindow()
+        {
+            InitializeComponent();
+            DataContext = this;
+            // initialize engine
+            engine = new RaceEngine();
+            engine.OnTick += Engine_OnTick;
+            engine.OnRaceFinished += Engine_OnRaceFinished;
+
+            // default participants
+            ParticipantsListBox.SelectedIndex = 0;
+            // init ranking grid
+            RankingGrid.ItemsSource = Rankings;
+        }
+
+        private void InitializeHorses(int count)
+        {
+            horses.Clear();
+            horseImages.ForEach(img => RaceCanvas.Children.Remove(img));
+            horseImages.Clear();
+            Rankings.Clear();
+            horses = engine.CreateHorses(count);
+            for (int i = 0; i < horses.Count; i++)
+            {
+                var img = new Image() { Width = 120, Height = 60 };
+                horseImages.Add(img);
+                RaceCanvas.Children.Add(img);
+                Canvas.SetTop(img, i * 70);
+                if (horses[i].Frames.Count > 0) img.Source = horses[i].Frames[0];
+            }
+        }
+
+        // Simple ranking row model
+        public class RankingRow
+        {
+            public int Position { get; set; }
+            public string Name { get; set; }
+            public int X { get; set; }
+            public string Time { get; set; }
+        }
+
+        private async void StartButton_Click(object sender, RoutedEventArgs e)
+        {
+            int participants = int.Parse(((ListBoxItem)ParticipantsListBox.SelectedItem).Content.ToString());
+            InitializeHorses(participants);
+            // start engine
+            engine.Start(participants);
+        }
+
+        private void UpdateRanking()
+        {
+            var ordered = horses.OrderByDescending(h => h.PositionX).ToList();
+            Rankings.Clear();
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                Rankings.Add(new RankingRow { Position = i + 1, Name = ordered[i].Name, X = ordered[i].PositionX, Time = ordered[i].Time.ToString() });
+            }
+        }
+
+        private void SwitchCameraButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (horses.Count == 0) return;
+            activeCamera = (activeCamera + 1) % horses.Count;
+            foreach (var img in horseImages) img.Opacity = 0.6;
+            horseImages[activeCamera].Opacity = 1.0;
+            // ensure selected image is visible
+            var x = horses[activeCamera].PositionX;
+            RaceCanvas.Dispatcher.InvokeAsync(() => RaceCanvas.ScrollToHorizontalOffset(x));
+        }
+
+        private void Engine_OnTick()
+        {
+            // Engine tick occurs on background thread; use Dispatcher to update UI
+            Dispatcher.Invoke(() =>
+            {
+                for (int i = 0; i < horses.Count; i++)
+                {
+                    var h = horses[i];
+                    var img = horseImages[i];
+                    if (h.Frames.Count > 0) img.Source = h.Frames[h.CurrentFrameIndex];
+                    Canvas.SetLeft(img, h.PositionX);
+                }
+                UpdateRanking();
+            });
+        }
+
+        private void Engine_OnRaceFinished()
+        {
+            Dispatcher.Invoke(() =>
+            {
+                // stop button state or other UI updates
+                UpdateRanking();
+            });
+        }
+    }
+}
